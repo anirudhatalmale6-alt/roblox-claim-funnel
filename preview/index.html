@@ -652,7 +652,14 @@ var SRC_KEYS = ['utm_source','utm_medium','utm_campaign','utm_content','utm_term
                 /* Whop appends these itself — note there is no utm_campaign in
                    its set, so the campaign is identified by wacid instead */
                 'utm_meta_ad_id','utm_meta_adset_id','utm_meta_campaign_id',
-                'utm_placement','utm_adset','utm_whop','wacid','wasid','waid'];
+                'utm_placement','utm_adset','utm_whop','wacid','wasid','waid',
+                /* Everflow click ID, from the partner's tracking link */
+                '_ef_transaction_id'];
+
+/* Everflow conversion pixel (partner network, nid 562). Fired once on the
+   thank-you screen, only for visitors who arrived through an Everflow link,
+   only on the live endpoint, and never for a screen-out. */
+var EF_PIXEL = 'https://www.dak5uv.com/?nid=562&transaction_id=';
 var source = (function(){
   var out = {};
   try { out = JSON.parse(sessionStorage.getItem('rca_src') || '{}') || {}; } catch(err){ out = {}; }
@@ -1034,6 +1041,10 @@ function submitLead(e){
     if(finished) return;
     finished = true;
     rcaTrackLead();   // fires only here — a screen-out is not a lead
+    if (ENDPOINT && source._ef_transaction_id) {
+      var efPx = new Image(1, 1);
+      efPx.src = EF_PIXEL + encodeURIComponent(source._ef_transaction_id);
+    }
     document.getElementById('fnameOut').textContent = fd.get('first_name') || 'friend';
     stepHistory.push(cur); cur = 'done'; render();
   }
